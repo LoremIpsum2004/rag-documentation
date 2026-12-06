@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: rag-api:dev
+          image: rag-api:redis-v1
           imagePullPolicy: Never
           ports:
             - name: http
@@ -26,6 +26,8 @@ spec:
                 configMapKeyRef:
                   name: rag-api-config
                   key: OLLAMA_URL
+            - name: REDIS_URL
+              value: redis://rag-redis:6379/0
             - name: PGHOST
               value: rag-postgres-rw
             - name: PGPORT

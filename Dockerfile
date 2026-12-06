@@ -6,6 +6,7 @@ RUN apt-get update \
         python3-fastapi \
         python3-uvicorn \
         python3-psycopg \
+	python3-redis   \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /srv/rag
