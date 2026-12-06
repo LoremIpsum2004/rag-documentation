@@ -1,0 +1,25 @@
+deployment:
+  replicas: 1
+
+ingressClass:
+  enabled: true
+  name: traefik
+  isDefaultClass: false
+
+service:
+  spec:
+    type: NodePort
+
+ports:
+  web:
+    nodePort: 30080
+  websecure:
+    expose:
+      default: false
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    memory: 192Mi

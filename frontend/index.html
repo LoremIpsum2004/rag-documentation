@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Справочник PromQL</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.55 system-ui, sans-serif;
+      color: #172b46;
+      background: #eef3f9;
+    }
+
+    * { box-sizing: border-box; }
+
+    main {
+      width: min(100% - 2rem, 46rem);
+      margin: 2.5rem auto;
+      padding: clamp(1rem, 4vw, 2.5rem);
+      border: 1px solid #d6e0ed;
+      border-radius: 1rem;
+      background: #fff;
+    }
+
+    h1 { margin: 0 0 1.5rem; line-height: 1.2; }
+    h2 { margin: 1.5rem 0 .5rem; font-size: 1.125rem; }
+    label { display: block; margin-bottom: .4rem; font-weight: 600; }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 6rem;
+      padding: .75rem;
+      border: 1px solid #8296b1;
+      border-radius: .5rem;
+      resize: vertical;
+      font: inherit;
+    }
+
+    button {
+      margin-top: .75rem;
+      padding: .6rem 1rem;
+      border: 0;
+      border-radius: .5rem;
+      color: #fff;
+      background: #214f8e;
+      font: inherit;
+      font-weight: 600;
+    }
+
+    button:disabled { opacity: .65; }
+    #status:empty { display: none; }
+    #answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+    a { color: #214f8e; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Справочник PromQL</h1>
+
+    <form id="ask-form">
+      <label for="question">Вопрос по документации Prometheus</label>
+      <textarea id="question" name="question" required
+        placeholder="Чем rate() отличается от irate()?"></textarea>
+      <button id="submit" type="submit">Задать вопрос</button>
+    </form>
+
+    <p id="status" role="status"></p>
+
+    <section id="result" hidden>
+      <h2>Ответ</h2>
+      <div id="answer"></div>
+      <h2>Источники</h2>
+      <ol id="sources"></ol>
+    </section>
+  </main>
+
+  <script>
+    const form = document.querySelector("#ask-form");
+    const questionInput = document.querySelector("#question");
+    const submit = document.querySelector("#submit");
+    const status = document.querySelector("#status");
+    const result = document.querySelector("#result");
+    const answer = document.querySelector("#answer");
+    const sources = document.querySelector("#sources");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const question = questionInput.value.trim();
+      if (!question) {
+        status.textContent = "Введи вопрос.";
+        questionInput.focus();
+        return;
+      }
+
+      submit.disabled = true;
+      result.hidden = true;
+      status.textContent = "Ищу в документации и готовлю ответ…";
+
+      try {
+        const response = await fetch("/api/ask", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({question}),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Сервис вернул ошибку ${response.status}.`);
+        }
+
+        const data = await response.json();
+        answer.textContent = data.answer;
+        sources.replaceChildren();
+
+        for (const source of data.sources) {
+          const item = document.createElement("li");
+          item.value = source.number;
+          const title = source.headings.join(" → ") || "Вступление";
+          const url = new URL(source.url);
+
+          if (url.protocol === "https:") {
+            const link = document.createElement("a");
+            link.href = url.href;
+            link.textContent = title;
+            item.append(link);
+          } else {
+            item.textContent = title;
+          }
+          sources.append(item);
+        }
+
+        status.textContent = "";
+        result.hidden = false;
+      } catch (error) {
+        status.textContent = error.message === "Failed to fetch"
+          ? "Не удалось подключиться к сервису. Попробуй ещё раз."
+          : error.message;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
