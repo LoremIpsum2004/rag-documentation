@@ -1,5 +1,7 @@
 # Шаг 6. Развернуть FastAPI в kind
 
+Этот шаг использует версию до Redis. Для повторения команд с тегом `rag-api:dev` возьми снимок `55d8d0e`. Сборка текущего API с Redis описана в [шаге 9](09-redis-answer-cache.md).
+
 На [предыдущем шаге](05-fastapi-answers.md) API работал из оболочки ВМ. Теперь запустим его в Kubernetes. API и PostgreSQL будут в `kind-pg` и namespace `rag`, а Ollama останется на Windows. Понадобятся заполненная таблица `document_chunks` и обе модели в Ollama.
 
 ## 1. Собрать образ и загрузить в kind
