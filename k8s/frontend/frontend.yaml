@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: rag-front:dev
+          image: rag-front:oidc-v1
           imagePullPolicy: Never
           ports:
             - name: http

@@ -1,0 +1,10 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: keycloak
+  namespace: rag
+spec:
+  cluster:
+    name: rag-postgres
+  name: keycloak
+  owner: keycloak

@@ -1,0 +1,12 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: keycloak
+  namespace: rag
+spec:
+  cluster:
+    name: rag-postgres
+  name: keycloak
+  login: true
+  passwordSecret:
+    name: keycloak-db

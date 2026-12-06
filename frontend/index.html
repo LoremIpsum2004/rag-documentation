@@ -63,7 +63,7 @@
       <label for="question">Вопрос по документации Prometheus</label>
       <textarea id="question" name="question" required
         placeholder="Чем rate() отличается от irate()?"></textarea>
-      <button id="submit" type="submit">Задать вопрос</button>
+      <button id="submit" type="submit" disabled>Задать вопрос</button>
     </form>
 
     <p id="status" role="status"></p>
@@ -76,7 +76,9 @@
     </section>
   </main>
 
-  <script>
+  <script type="module">
+    import Keycloak from "/vendor/keycloak/keycloak.js";
+
     const form = document.querySelector("#ask-form");
     const questionInput = document.querySelector("#question");
     const submit = document.querySelector("#submit");
@@ -85,8 +87,34 @@
     const answer = document.querySelector("#answer");
     const sources = document.querySelector("#sources");
 
+    const redirectUri = `${window.location.origin}/`;
+    const keycloak = new Keycloak({
+      url: `${window.location.origin}/auth`,
+      realm: "rag",
+      clientId: "rag-front",
+    });
+
+    status.textContent = "Проверяю вход…";
+    try {
+      const authenticated = await keycloak.init({
+        onLoad: "login-required",
+        pkceMethod: "S256",
+        checkLoginIframe: false,
+        redirectUri,
+      });
+
+      if (authenticated) {
+        submit.disabled = false;
+        status.textContent = "";
+      }
+    } catch {
+      status.textContent = "Не удалось войти через Keycloak. Перезагрузи страницу.";
+    }
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (!keycloak.authenticated) return;
+
       const question = questionInput.value.trim();
       if (!question) {
         status.textContent = "Введи вопрос.";
@@ -99,9 +127,19 @@
       status.textContent = "Ищу в документации и готовлю ответ…";
 
       try {
+        try {
+          await keycloak.updateToken(30);
+        } catch {
+          await keycloak.login({redirectUri});
+          return;
+        }
+
         const response = await fetch("/api/ask", {
           method: "POST",
-          headers: {"Content-Type": "application/json"},
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${keycloak.token}`,
+          },
           body: JSON.stringify({question}),
         });
 
@@ -130,14 +168,12 @@
           sources.append(item);
         }
 
-        status.textContent = "";
         result.hidden = false;
+        status.textContent = "";
       } catch (error) {
-        status.textContent = error.message === "Failed to fetch"
-          ? "Не удалось подключиться к сервису. Попробуй ещё раз."
-          : error.message;
+        status.textContent = error.message;
       } finally {
-        submit.disabled = false;
+        submit.disabled = !keycloak.authenticated;
       }
     });
   </script>

@@ -1,0 +1,27 @@
+{
+  "realm": "rag",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "rag-front",
+      "name": "Prometheus Documentation Assistant",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "https://rag.test:18443/"
+      ],
+      "webOrigins": [
+        "https://rag.test:18443"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://rag.test:18443/"
+      }
+    }
+  ]
+}

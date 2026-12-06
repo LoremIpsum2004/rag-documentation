@@ -15,7 +15,8 @@ ports:
     nodePort: 30080
   websecure:
     expose:
-      default: false
+      default: true
+    nodePort: 30443
 
 resources:
   requests:
