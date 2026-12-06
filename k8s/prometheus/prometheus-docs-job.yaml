@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: prometheus-docs-download-v4
+  namespace: rag
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: download
+          image: python:3.13-slim
+          command: ["python", "/scripts/download.py"]
+          args: ["/data"]
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+              readOnly: true
+            - name: docs
+              mountPath: /data
+      volumes:
+        - name: script
+          configMap:
+            name: prometheus-docs-script
+        - name: docs
+          persistentVolumeClaim:
+            claimName: prometheus-docs
