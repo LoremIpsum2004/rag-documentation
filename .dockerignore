@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!app/
+!app/main.py
+!scripts/
+!scripts/search_chunks.py
+!scripts/index_chunks.py

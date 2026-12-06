@@ -1,13 +1,15 @@
 from contextlib import asynccontextmanager
 from urllib.error import URLError
 
+import os
+
 import psycopg
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel
 
 from scripts.search_chunks import generate_answer, search, select_sources
 
-OLLAMA_URL = "http://127.0.0.1:11435"
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11435").rstrip("/")
 
 
 @asynccontextmanager
