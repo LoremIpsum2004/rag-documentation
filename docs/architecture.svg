@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1270 598" width="1270" height="598" role="img" aria-labelledby="title desc">
+  <title id="title">Архитектура справочника PromQL</title>
+  <desc id="desc">Браузер и Ollama работают на Windows. В kind-rag работают Traefik, Nginx, FastAPI, Keycloak, Redis и загрузчик документации. FastAPI и Keycloak подключаются к PostgreSQL в kind-pg через Service и NodePort. FastAPI обращается к Ollama через обратный SSH-туннель.</desc>
+  <defs>
+    <marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#36547a"/>
+    </marker>
+    <marker id="orange" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#ae480d"/>
+    </marker>
+  </defs>
+  <style>
+    text{font-family:system-ui,'Segoe UI',sans-serif;fill:#1c3352}
+    .panel{stroke-width:1.2}
+    .card{fill:#fff;stroke-width:1.15}
+    .heading{font-size:22px;font-weight:750;text-anchor:middle}
+    .detail{font-size:14px;fill:#344e70;text-anchor:middle}
+    .name{font-size:16px;font-weight:700;text-anchor:middle}
+    .small{font-size:13px}
+    .label{font-size:13px;font-weight:650;text-anchor:middle;fill:#36547a}
+    .external-label{fill:#99400b}
+    .inner,.outer,.branch{fill:none;stroke-width:1.9;stroke-linecap:square;stroke-linejoin:round}
+    .inner,.branch{stroke:#36547a}
+    .inner{marker-end:url(#blue)}
+    .outer{stroke:#ae480d;marker-end:url(#orange)}
+  </style>
+  <rect width="1270" height="598" fill="#fff"/>
+  <rect class="panel" x="23" y="20" width="225" height="530" rx="13" fill="#f1f3f6" stroke="#a1adbd"/>
+  <rect class="panel" x="302" y="20" width="612" height="530" rx="13" fill="#eaf0fb" stroke="#7394c6"/>
+  <rect class="panel" x="966" y="20" width="280" height="530" rx="13" fill="#eaf4e9" stroke="#78a175"/>
+  <text class="heading" x="135" y="53">Windows</text>
+  <text class="detail" x="135" y="76">Пользователь и модели</text>
+  <text class="heading" x="608" y="53">kind-rag</text>
+  <text class="detail" x="608" y="76">Приложение и загрузка документации</text>
+  <text class="heading" x="1106" y="53">kind-pg</text>
+  <text class="detail" x="1106" y="76">База данных</text>
+
+  <g class="card" stroke="#a1b2c9">
+    <rect x="47" y="106" width="176" height="63" rx="8"/>
+    <rect x="47" y="377" width="176" height="79" rx="8"/>
+    <rect x="344" y="105" width="215" height="63" rx="8"/>
+    <rect x="640" y="105" width="215" height="63" rx="8"/>
+    <rect x="344" y="226" width="215" height="65" rx="8"/>
+    <rect x="640" y="226" width="215" height="65" rx="8"/>
+    <rect x="640" y="354" width="215" height="64" rx="8"/>
+    <rect x="344" y="372" width="215" height="64" rx="8"/>
+    <rect x="344" y="475" width="215" height="62" rx="8"/>
+    <rect x="640" y="475" width="215" height="62" rx="8"/>
+  </g>
+  <g class="card" stroke="#94b590">
+    <rect x="992" y="105" width="228" height="63" rx="8"/>
+    <rect x="992" y="226" width="228" height="92" rx="8"/>
+    <rect x="992" y="475" width="228" height="62" rx="8"/>
+  </g>
+
+  <g class="name">
+    <text x="135" y="133">Браузер</text>
+    <text x="135" y="402">Ollama · GPU</text>
+    <text x="451" y="132">Traefik</text>
+    <text x="747" y="132">Keycloak</text>
+    <text x="451" y="254">Nginx · веб-интерфейс</text>
+    <text x="747" y="254">FastAPI</text>
+    <text x="747" y="381">Redis</text>
+    <text x="451" y="399">Job загрузки Prometheus</text>
+    <text x="451" y="502">PVC с документацией</text>
+    <text x="747" y="502">rag-postgres-remote</text>
+    <text x="1106" y="132">CloudNativePG</text>
+    <text x="1106" y="253">PostgreSQL · pgvector</text>
+    <text x="1106" y="502">Service на primary</text>
+  </g>
+  <g class="detail">
+    <text x="135" y="154">rag.test:18443</text>
+    <text x="135" y="423">bge-m3 · эмбеддинги</text>
+    <text x="135" y="442">qwen2.5:7b · ответы</text>
+    <text x="451" y="153">Ingress · HTTPS NodePort :30443</text>
+    <text x="747" y="153">realm rag · OIDC / PKCE</text>
+    <text x="451" y="274">форма и прокси запросов</text>
+    <text x="747" y="274">JWT · поиск · генерация</text>
+    <text x="747" y="402">кэш ответов · :6379</text>
+    <text x="451" y="421">Markdown и манифест</text>
+    <text x="451" y="522">исходные файлы Prometheus</text>
+    <text x="747" y="522">Service :5432 · EndpointSlice</text>
+    <text x="1106" y="153">оператор PostgreSQL</text>
+    <text x="1106" y="275">rag · фрагменты и векторы</text>
+    <text x="1106" y="296">keycloak · данные входа</text>
+    <text x="1106" y="522">NodePort :30432</text>
+  </g>
+
+  <path class="outer" d="M223 137 H344"/>
+  <path class="inner" d="M559 136 H640"/>
+  <path class="inner" d="M451 168 V226"/>
+  <path class="inner" d="M559 258 H640"/>
+  <path class="inner" d="M747 226 V168"/>
+  <path class="inner" d="M747 291 V354"/>
+  <path class="inner" d="M451 436 V475"/>
+  <path class="outer" d="M656 291 V325 H276 V416 H223"/>
+  <path class="inner" d="M855 136 H888 V503 H855"/>
+  <path class="branch" d="M855 258 H888"/>
+  <circle cx="888" cy="258" r="3" fill="#36547a"/>
+  <path class="outer" d="M855 521 H992"/>
+  <path class="inner" d="M1106 475 V318"/>
+  <path class="inner" d="M1106 168 V226"/>
+  <g class="label">
+    <text class="external-label" x="283" y="126">HTTPS / SSH</text>
+    <text x="600" y="125">/auth</text>
+    <text x="466" y="202">/</text>
+    <text x="600" y="247">/api/ask</text>
+    <text x="773" y="201">JWKS</text>
+    <text x="784" y="330">кэш</text>
+    <text x="479" y="461">файлы</text>
+    <text class="external-label" x="421" y="315">HTTP :11436 → обратный SSH</text>
+    <text class="external-label" x="933" y="510">TCP :30432</text>
+    <text x="1158" y="202">управляет</text>
+  </g>
+
+  <path class="inner" d="M25 574 H57"/>
+  <text class="small" x="68" y="578">Связи внутри кластера</text>
+  <path class="outer" d="M258 574 H290"/>
+  <text class="small" x="301" y="578">Вызовы через границы сред</text>
+  <text class="small" x="1245" y="578" text-anchor="end">Разбиение Markdown и индексация запускаются отдельно.</text>
+</svg>
