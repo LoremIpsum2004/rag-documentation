@@ -1,0 +1,5 @@
+{{- with env "RAG_PG_NODE_IP" }}
+nodeAddress: {{ . | quote }}
+{{- else }}
+nodeAddress: {{ exec "docker" (list "inspect" "pg-control-plane" "--format" "{{(index .NetworkSettings.Networks \"kind\").IPAddress}}") | trim | quote }}
+{{- end }}

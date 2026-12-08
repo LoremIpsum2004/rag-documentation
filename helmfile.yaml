@@ -1,0 +1,114 @@
+repositories:
+  - name: traefik
+    url: https://traefik.github.io/charts
+
+helmDefaults:
+  createNamespace: true
+  wait: true
+  timeout: 300
+
+releases:
+  - name: rag-postgres
+    kubeContext: kind-pg
+    namespace: rag
+    chart: ./charts/rag-postgres
+    labels:
+      component: postgres
+      group: database
+      cluster: kind-pg
+
+  - name: rag-postgres-link
+    kubeContext: kind-rag
+    namespace: rag
+    chart: ./charts/rag-postgres-link
+    labels:
+      component: postgres-link
+      group: database
+      cluster: kind-rag
+    values:
+      - helmfile-values/postgres-link.yaml.gotmpl
+    needs:
+      - kind-pg/rag/rag-postgres
+
+  - name: rag-redis
+    kubeContext: kind-rag
+    namespace: rag
+    chart: ./charts/rag-redis
+    labels:
+      component: redis
+      group: app
+      cluster: kind-rag
+
+  - name: rag-keycloak
+    kubeContext: kind-rag
+    namespace: rag
+    chart: ./charts/rag-keycloak
+    labels:
+      component: keycloak
+      group: app
+      cluster: kind-rag
+    needs:
+      - kind-rag/rag/rag-postgres-link
+
+  - name: rag-api
+    kubeContext: kind-rag
+    namespace: rag
+    chart: ./charts/rag-api
+    labels:
+      component: api
+      group: app
+      cluster: kind-rag
+    needs:
+      - kind-rag/rag/rag-postgres-link
+      - kind-rag/rag/rag-redis
+      - kind-rag/rag/rag-keycloak
+
+  - name: rag-frontend
+    kubeContext: kind-rag
+    namespace: rag
+    chart: ./charts/rag-frontend
+    labels:
+      component: frontend
+      group: app
+      cluster: kind-rag
+    needs:
+      - kind-rag/rag/rag-api
+
+  - name: traefik
+    kubeContext: kind-rag
+    namespace: traefik
+    chart: traefik/traefik
+    version: 42.4.3
+    labels:
+      component: traefik
+      group: edge
+      cluster: kind-rag
+    values:
+      - k8s/ingress/traefik-values.yaml
+
+  - name: rag-ingress
+    kubeContext: kind-rag
+    namespace: rag
+    chart: ./charts/rag-ingress
+    labels:
+      component: ingress
+      group: edge
+      cluster: kind-rag
+    needs:
+      - kind-rag/traefik/traefik
+      - kind-rag/rag/rag-frontend
+      - kind-rag/rag/rag-keycloak
+
+  - name: rag-prometheus-docs
+    kubeContext: kind-rag
+    namespace: rag
+    chart: ./charts/rag-prometheus-docs
+    labels:
+      component: prometheus-docs
+      group: ingestion
+      cluster: kind-rag
+    # An empty PVC may stay Pending until the download Job creates its Pod.
+    wait: false
+    set:
+      - name: downloadScript
+        file: scripts/download.py

@@ -80,3 +80,5 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18443:172.18.0.2:30443 -R 127.0.
 Ожидаемый issuer — `https://rag.test:18443/auth/realms/rag`. В [справочнике](https://rag.test:18443/) можно проверить вход и ответ со ссылками. Прямой запрос без токена должен возвращать `401`.
 
 При переносе PVC и все 117 фрагментов PostgreSQL сохранились. Поиск и генерацию с Ollama проверили из пода API в `kind-rag`, а HTTPS и issuer — из Windows.
+
+Выбор релизов и обновление обоих кластеров через Helmfile описаны в [шаге 16](16-helmfile-selectors.md).
