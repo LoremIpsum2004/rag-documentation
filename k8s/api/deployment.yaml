@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: rag-api:redis-v1
+          image: rag-api:oidc-v1
           imagePullPolicy: Never
           ports:
             - name: http
@@ -44,6 +44,12 @@ spec:
                 secretKeyRef:
                   name: rag-postgres-app
                   key: password
+            - name: OIDC_ISSUER
+              value: "https://rag.test:18443/auth/realms/rag"
+            - name: OIDC_AUDIENCE
+              value: "rag-api"
+            - name: OIDC_JWKS_URL
+              value: "http://keycloak:8080/auth/realms/rag/protocol/openid-connect/certs"
           readinessProbe:
             httpGet:
               path: /healthz

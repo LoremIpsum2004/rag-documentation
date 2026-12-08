@@ -6,13 +6,15 @@ from contextlib import asynccontextmanager
 from urllib.error import URLError
 
 import psycopg
-from fastapi import FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel
 from redis import Redis
 from redis.exceptions import RedisError
 
 from scripts.index_chunks import MODEL
 from scripts.search_chunks import generate_answer, search, select_sources
+
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from app.auth import require_access_token
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11435").rstrip("/")
 REDIS_URL = os.environ.get("REDIS_URL")
@@ -55,7 +57,7 @@ def healthz():
     return {"status": "ok"}
 
 
-@app.post("/ask")
+@app.post("/ask", dependencies=[Depends(require_access_token)])
 def ask(body: AskRequest, request: Request, response: Response):
     question = body.question.strip()
     if not question:
