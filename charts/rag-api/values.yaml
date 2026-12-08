@@ -1,0 +1,14 @@
+replicaCount: 1
+image: rag-api:oidc-v1
+imagePullPolicy: Never
+ollamaUrl: http://172.18.0.1:11436
+redisUrl: redis://rag-redis:6379/0
+database:
+  host: rag-postgres-remote
+  port: 5432
+  name: rag
+  existingSecret: rag-postgres-app
+oidc:
+  issuer: https://rag.test:18443/auth/realms/rag
+  audience: rag-api
+  jwksUrl: http://keycloak:8080/auth/realms/rag/protocol/openid-connect/certs

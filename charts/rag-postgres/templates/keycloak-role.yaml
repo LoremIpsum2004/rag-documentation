@@ -1,0 +1,14 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: keycloak
+  namespace: {{ .Release.Namespace | quote }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  cluster:
+    name: rag-postgres
+  name: keycloak
+  login: true
+  passwordSecret:
+    name: {{ .Values.keycloak.existingSecret | quote }}

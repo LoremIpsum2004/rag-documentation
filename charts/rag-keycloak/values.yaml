@@ -1,0 +1,7 @@
+replicaCount: 1
+image: quay.io/keycloak/keycloak:26.8.2
+hostname: https://rag.test:18443/auth
+bootstrapAdminSecret: keycloak-admin
+database:
+  jdbcUrl: jdbc:postgresql://rag-postgres-remote:5432/keycloak
+  existingSecret: keycloak-db

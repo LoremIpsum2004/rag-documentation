@@ -1,0 +1,29 @@
+{{- if .Values.job.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Values.job.name | quote }}
+  namespace: {{ .Release.Namespace | quote }}
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: download
+          image: {{ .Values.job.image | quote }}
+          command: ["python", "/scripts/download.py"]
+          args: ["/data"]
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+              readOnly: true
+            - name: docs
+              mountPath: /data
+      volumes:
+        - name: script
+          configMap:
+            name: prometheus-docs-script
+        - name: docs
+          persistentVolumeClaim:
+            claimName: prometheus-docs
+{{- end }}

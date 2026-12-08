@@ -1,0 +1,8 @@
+storage:
+  storageClass: standard
+  size: 128Mi
+downloadScript: ''
+job:
+  enabled: false
+  name: prometheus-docs-download-v4
+  image: python:3.13-slim

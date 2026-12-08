@@ -1,0 +1,3 @@
+host: rag.test
+tlsSecret: rag-test-tls
+ingressClassName: traefik

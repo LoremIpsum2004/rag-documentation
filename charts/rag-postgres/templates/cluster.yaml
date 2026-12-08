@@ -1,0 +1,42 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: rag-postgres
+  namespace: {{ .Release.Namespace | quote }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  instances: {{ .Values.instances }}
+  imageName: {{ .Values.image | quote }}
+  bootstrap:
+    initdb:
+      database: rag
+      owner: rag
+  storage:
+    storageClass: {{ .Values.storage.storageClass | quote }}
+    size: {{ .Values.storage.size | quote }}
+  postgresql:
+    parameters:
+      shared_buffers: "64MB"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 384Mi
+{{- if .Values.crossCluster.enabled }}
+  managed:
+    services:
+      additional:
+        - selectorType: rw
+          serviceTemplate:
+            metadata:
+              name: rag-postgres-cross-cluster
+            spec:
+              type: NodePort
+              ports:
+                - name: postgres
+                  port: 5432
+                  targetPort: 5432
+                  nodePort: {{ .Values.crossCluster.nodePort }}
+{{- end }}

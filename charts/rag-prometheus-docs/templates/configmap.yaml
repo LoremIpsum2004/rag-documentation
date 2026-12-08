@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-docs-script
+  namespace: {{ .Release.Namespace | quote }}
+data:
+{{- dict "download.py" (required "Pass --set-file downloadScript=scripts/download.py" .Values.downloadScript) | toYaml | nindent 2 }}

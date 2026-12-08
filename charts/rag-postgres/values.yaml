@@ -1,0 +1,10 @@
+instances: 1
+image: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
+storage:
+  storageClass: standard
+  size: 1Gi
+keycloak:
+  existingSecret: keycloak-db
+crossCluster:
+  enabled: true
+  nodePort: 30432

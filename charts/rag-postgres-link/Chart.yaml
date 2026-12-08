@@ -1,0 +1,4 @@
+apiVersion: v2
+name: rag-postgres-link
+type: application
+version: 0.1.0
