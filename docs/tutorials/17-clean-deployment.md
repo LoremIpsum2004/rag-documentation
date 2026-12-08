@@ -63,11 +63,12 @@ pv_path=$(kubectl --context kind-rag get pv "$pv" \
 docker exec rag-clean-control-plane tar -C "$pv_path" -cf - prometheus |
   tar -xf - -C "$validation_dir"
 
-for page in basics operators functions; do
-  python3 scripts/chunk_markdown.py \
-    "$validation_dir/prometheus/v3.13.6/$page.md" \
-    > "$validation_dir/$page.chunks.jsonl"
-done
+docs_dir="$validation_dir/prometheus/v3.13.6"
+jq -r '.documents[].file' "$docs_dir/manifest.json" |
+  while IFS= read -r file; do
+    python3 scripts/chunk_markdown.py "$docs_dir/$file" \
+      > "$validation_dir/${file%.md}.chunks.jsonl" || exit
+  done
 wc -l "$validation_dir/"*.chunks.jsonl
 ```
 
@@ -87,7 +88,7 @@ wc -l "$validation_dir/"*.chunks.jsonl
 helmfile -l component=prometheus-docs apply
 ```
 
-Ожидаем `117` строк. Последний `apply` возвращает `job.enabled=false` и удаляет завершённую Job. Скачанные файлы остаются в PVC.
+Ожидаем `191` строку для текущего набора из шести страниц. Первый прогон на трёх страницах дал `117` строк. Последний `apply` возвращает `job.enabled=false` и удаляет завершённую Job. Скачанные файлы остаются в PVC.
 
 ## 4. Проверить доступ и кэш
 

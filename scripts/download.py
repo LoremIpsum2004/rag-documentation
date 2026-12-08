@@ -7,7 +7,14 @@ from urllib.request import urlopen
 TAG = "v3.13.6"
 REPOSITORY = "https://github.com/prometheus/prometheus"
 RAW_URL = "https://raw.githubusercontent.com/prometheus/prometheus"
-PAGES = ("basics.md", "operators.md", "functions.md")
+PAGES = (
+    "basics.md",
+    "operators.md",
+    "functions.md",
+    "examples.md",
+    "api.md",
+    "remote_read_api.md",
+)
 
 
 def main():

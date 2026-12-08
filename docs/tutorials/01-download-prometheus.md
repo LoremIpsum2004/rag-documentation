@@ -1,6 +1,6 @@
 # Шаг 1. Скачать документацию Prometheus
 
-Мы скачиваем три страницы PromQL из официального репозитория Prometheus по тегу `v3.13.6`. Результат состоит из `basics.md`, `operators.md`, `functions.md` и `manifest.json`. В манифесте указаны версия источника, ссылки на оригиналы и SHA-256 каждого файла.
+По тегу `v3.13.6` из официального репозитория Prometheus скачиваются шесть страниц о PromQL и API. В корпус входят `basics.md`, `operators.md`, `functions.md`, `examples.md`, `api.md` и `remote_read_api.md`. Рядом сохраняется `manifest.json`. В манифесте указаны версия источника, ссылки на оригиналы и SHA-256 каждого файла.
 
 Все команды выполняются на Linux-ВМ из корня репозитория. Для локальной проверки нужен Python 3, для проверки в Kubernetes — запущенный kind-кластер и доступ к нему через `kubectl`.
 
@@ -12,7 +12,7 @@ ls -l ./test-output/prometheus/v3.13.6/
 cat ./test-output/prometheus/v3.13.6/manifest.json
 ```
 
-Аргумент `./test-output` задаёт каталог назначения. Скрипт добавляет к нему имена источника и версии. Он получает все три файла по HTTPS, проверяет, что ответ каждого запроса содержит текст, и рассчитывает SHA-256 по исходным байтам. Затем записывает Markdown и манифест. Этот же скрипт запускается в Kubernetes с каталогом назначения `/data`.
+Аргумент `./test-output` задаёт каталог назначения. Скрипт добавляет к нему имена источника и версии. Он получает файлы из списка `PAGES` по HTTPS, проверяет, что ответ каждого запроса содержит текст, и рассчитывает SHA-256 по исходным байтам. Затем записывает Markdown и манифест. Этот же скрипт запускается в Kubernetes с каталогом назначения `/data`.
 
 ## 2. Проверить кластер и создать PVC
 
@@ -50,7 +50,7 @@ kubectl logs -n rag job/prometheus-docs-download-v4
 
 Job использует образ `python:3.13-slim`. Команда `kubectl create configmap` берёт текст файла `scripts/download.py` из репозитория, а `apply` сохраняет его в кластере под ключом `download.py`. При запуске Pod Kubernetes монтирует этот ключ как файл `/scripts/download.py`. Другой том, подключённый из PVC, доступен внутри контейнера по пути `/data`. Поэтому команда `python /scripts/download.py /data` читает код из ConfigMap и пишет результат на постоянный том.
 
-Ожидаем сообщение `Saved 3 documents and manifest to /data/prometheus/v3.13.6`. При первом запуске скачивание образа может занять время. Команда `kubectl get jobs,pods,pvc -n rag` покажет состояние Job, Pod и PVC. После успеха ожидаем `Complete`, `Completed` и `Bound` соответственно.
+Ожидаем сообщение `Saved 6 documents and manifest to /data/prometheus/v3.13.6`. При первом запуске скачивание образа может занять время. Команда `kubectl get jobs,pods,pvc -n rag` покажет состояние Job, Pod и PVC. После успеха ожидаем `Complete`, `Completed` и `Bound` соответственно.
 
 ## 4. Проверить данные и повторить запуск
 
@@ -63,7 +63,7 @@ pv_path=$(kubectl get pv "$pv" -o jsonpath='{.spec.hostPath.path}')
 docker exec rag-control-plane sh -c '
   cd "$1/prometheus/v3.13.6" &&
   ls -l &&
-  sha256sum basics.md operators.md functions.md
+  sha256sum basics.md operators.md functions.md examples.md api.md remote_read_api.md
 ' sh "$pv_path"
 ```
 
