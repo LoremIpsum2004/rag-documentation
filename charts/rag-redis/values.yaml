@@ -1,0 +1,4 @@
+replicaCount: 1
+image:
+  repository: redis
+  tag: "8.8.5-alpine"
