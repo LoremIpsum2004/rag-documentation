@@ -10,6 +10,16 @@ Kubernetes Job скачивает шесть страниц Prometheus `v3.13.6`
 
 В `kind-rag` работают Traefik, Nginx, FastAPI, Keycloak, Redis и загрузчик документации. В `kind-pg` работает PostgreSQL под управлением CloudNativePG. Приложение обращается к базе через общую Docker-сеть kind, а к Ollama на Windows — через обратный SSH-туннель. Helmfile задаёт порядок развёртывания релизов в обоих кластерах.
 
+## Технологии и практики
+
+- **Kubernetes, kind и Docker** — два кластера, отдельные Deployment и Service для компонентов, Job для загрузки документации, ConfigMap для скрипта и PVC для хранения Markdown.
+- **Helm и Helmfile** — собственные чарты, общий порядок развёртывания через `needs`, выборочные обновления по меткам `component`, `group` и `cluster`.
+- **CloudNativePG** — оператор управляет PostgreSQL, а ресурсы `Cluster`, `Database` и `DatabaseRole` описывают инстанс, базу и роль Keycloak.
+- **Сеть и входящий трафик** — межкластерный доступ к PostgreSQL через Service, EndpointSlice и NodePort. Traefik завершает TLS и маршрутизирует запросы к Nginx и Keycloak.
+- **Keycloak, OIDC и PKCE** — вход для браузерного клиента. FastAPI проверяет подпись JWT по JWKS, срок действия, издателя и аудиторию.
+- **Redis** — кэш ответов с TTL и заголовком `X-Rag-Cache` для проверки попаданий.
+- **Python, FastAPI, pgvector и Ollama** — разбиение Markdown, построение эмбеддингов, поиск по косинусному расстоянию и локальная генерация ответа со ссылками на исходные строки.
+
 ## Результаты демонстрации
 
 - **Развёртывание с нуля.** В двух чистых кластерах установили девять релизов и проиндексировали **191 фрагмент** документации. По завершении `helmfile diff` не показал расхождений. [Руководство по развёртыванию](docs/tutorials/17-clean-deployment.md)
