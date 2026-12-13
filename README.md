@@ -1,41 +1,23 @@
 # Справочник PromQL
 
-Учебный проект RAG-сервис по документации (здесь используется markdown-документация Prometheus, но документация может быть и другой). Он принимает вопросы на русском, например "Чем rate() отличается от irate()?", ищет подходящие фрагменты документации и формирует ответ со ссылками на строки исходной документации. Модели работают локально через Ollama, приложение развёрнуто в двух кластерах Kubernetes.
+Демонстрационный проект по DevOps и RAG. Он показывает, как развернуть в Kubernetes справочник по документации Prometheus, который отвечает на вопросы на русском и ссылается на конкретные строки исходных файлов.
 
-## Как это работает
-
-1. Kubernetes Job скачивает Markdown по фиксированному тегу Prometheus `v3.13.6` (может быть реализовано через CronJob). Скрипты разбивают документы на фрагменты, строят эмбеддинги через `bge-m3` и сохраняют текст, ссылки и векторы в PostgreSQL с pgvector.
-2. Браузер выполняет вход через Keycloak по OIDC с PKCE. FastAPI проверяет подпись токена, издателя, срок действия и аудиторию `rag-api` перед обработкой вопроса.
-3. FastAPI ищет фрагменты по косинусному расстоянию. По умолчанию поиск возвращает до шести кандидатов. `qwen2.5:7b` формирует ответ по выбранным источникам. Redis кэширует готовые ответы на пять минут.
+Kubernetes Job скачивает шесть страниц Prometheus `v3.13.6`. Скрипты разбивают Markdown на фрагменты и сохраняют эмбеддинги `bge-m3` в PostgreSQL с pgvector. Пользователь входит через Keycloak, а FastAPI ищет подходящие фрагменты и передаёт их модели `qwen2.5:7b`. Redis кэширует готовые ответы на пять минут.
 
 ## Архитектура
 
 ![Архитектура справочника PromQL в двух кластерах kind](docs/architecture.svg)
 
-- **`kind-rag`** — Traefik, фронтенд на Nginx, FastAPI, Redis, Keycloak и загрузчик документации.
-- **`kind-pg`** — PostgreSQL с pgvector и оператор CloudNativePG. FastAPI и Keycloak подключаются к primary через отдельный Service и общую Docker-сеть kind.
-- **Windows** — браузер подключается по HTTPS через прямой SSH-туннель. FastAPI обращается к Ollama через обратный SSH-туннель и `socat` на ВМ.
+В `kind-rag` работают Traefik, Nginx, FastAPI, Keycloak, Redis и загрузчик документации. В `kind-pg` работает PostgreSQL под управлением CloudNativePG. Приложение обращается к базе через общую Docker-сеть kind, а к Ollama на Windows — через обратный SSH-туннель. Helmfile задаёт порядок развёртывания релизов в обоих кластерах.
 
-## Развёртывание и проверка
+## Результаты демонстрации
 
-Начни с [руководства по развёртыванию с нуля](docs/tutorials/17-clean-deployment.md). В нём описаны два кластера, подготовка базы и Secrets, настройка Keycloak, загрузка документации и проверка ответа. Порядок и зависимости релизов заданы в [Helmfile](helmfile.yaml).
+- **Развёртывание с нуля.** В двух чистых кластерах установили девять релизов и проиндексировали **191 фрагмент** документации. По завершении `helmfile diff` не показал расхождений. [Руководство по развёртыванию](docs/tutorials/17-clean-deployment.md)
+- **Вход и проверка токена.** Запрос после входа через Keycloak вернул `200` и ответ со ссылками. Прямой запрос без токена вернул `401`. [Проверка access token в FastAPI](docs/tutorials/12-fastapi-access-token.md)
+- **Кэширование.** Первый запрос вернул `X-Rag-Cache: MISS`, повторный — `X-Rag-Cache: HIT`. [Проверка Redis](docs/tutorials/09-redis-answer-cache.md)
 
-В терминале с kubeconfig обоих кластеров можно посмотреть конфигурацию и предстоящие изменения:
+На скриншоте справочник показывает, как выбрать ряд `http_requests_total` по меткам `job` и `handler` за последние пять минут. Под ответом перечислены источники. Каждая ссылка открывает конкретный диапазон строк исходного Markdown на GitHub. Например, [строки 9–33 в examples.md](https://github.com/prometheus/prometheus/blob/v3.13.6/docs/querying/examples.md#L9-L33) содержат пример с этими метками и интервалом.
 
-```bash
-helmfile list
-helmfile show-dag
-helmfile diff
-helmfile -l component=redis diff
-```
+![Интерфейс справочника PromQL с запросом за пять минут, ответом и ссылками на документацию](docs/images/promql-answer.png)
 
-После настройки HTTPS и туннелей справочник доступен по адресу `https://rag.test:18443/`.
-
-## Учебные материалы
-
-- [Загрузка документации Prometheus](docs/tutorials/01-download-prometheus.md) и [разбиение Markdown](docs/tutorials/02-chunk-prometheus-markdown.md).
-- [Эмбеддинги через Ollama](docs/tutorials/03-ollama-embeddings.md) и [база PostgreSQL с pgvector](docs/tutorials/04-postgresql-pgvector.md).
-- [Генерация ответов через FastAPI](docs/tutorials/05-fastapi-answers.md) и [кэш Redis](docs/tutorials/09-redis-answer-cache.md).
-- [Вход через Keycloak](docs/tutorials/11-keycloak-browser-login.md) и [проверка токена в API](docs/tutorials/12-fastapi-access-token.md).
-- [Разделение приложения и базы по кластерам](docs/tutorials/15-split-kind-clusters.md) и [селекторы Helmfile](docs/tutorials/16-helmfile-selectors.md).
-- [Все учебные шаги](docs/tutorials).
+[Все учебные материалы](docs/tutorials) · [Селекторы Helmfile](docs/tutorials/16-helmfile-selectors.md)
